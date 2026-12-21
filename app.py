@@ -92,21 +92,13 @@ def services():
     try:
         result = provider("services")
 
-        if isinstance(result, list):
-            sample = result[:3]
-            return jsonify({
-                "total": len(result),
-                "sample": sample
-            })
+        if not isinstance(result, list):
+            raise RuntimeError("ساختار خدمات معتبر نیست.")
 
-        return jsonify({
-            "type": str(type(result)),
-            "sample": result
-        })
+        return jsonify(result)
 
     except Exception as e:
         return jsonify({"error": str(e)}), 502
-
 
 @app.route("/api/balance")
 @admin_required
