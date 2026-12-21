@@ -1,0 +1,144 @@
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khosrow SMM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d18;color:#f7f2ff;font-family:Tahoma,Arial}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0 20px}
+.brand{font-weight:900;font-size:22px}
+.brand span{color:#c16bff}
+.btn,a.btn{background:linear-gradient(100deg,#a33de9,#682bd2);color:white;border:0;border-radius:10px;padding:11px 15px;text-decoration:none;font-size:12px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#1d1727;border:1px solid #392c49;border-radius:16px;padding:17px}
+.muted{color:#a99eb6;font-size:11px}
+.big{font-size:24px;font-weight:bold;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+h2{font-size:16px;margin:0 0 14px}
+label{display:block;font-size:12px;margin:12px 0 6px}
+input,select{width:100%;background:#120f19;color:white;border:1px solid #493858;border-radius:9px;padding:12px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+td,th{padding:10px 7px;border-bottom:1px solid #382d43;text-align:right;vertical-align:top}
+th{color:#c9a8e8}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{font-size:10px;padding:7px;border:0;border-radius:7px;color:white;background:#553078}
+.flash{background:#33213f;border:1px solid #76469a;padding:10px;border-radius:10px;margin:10px 0;font-size:12px}
+.note{font-size:10px;color:#b9adbf;line-height:1.9;margin-top:12px}
+@media(max-width:700px){.cards,.grid{grid-template-columns:1fr}.tablewrap{overflow:auto}table{min-width:570px}.top{gap:10px}.brand{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="brand">Khosrow <span>SMM</span></div>
+<a class="btn" href="/logout">خروج</a>
+</header>
+{% with messages=get_flashed_messages() %}
+{% for m in messages %}
+<div class="flash">{{m}}</div>
+{% endfor %}
+{% endwith %}
+<div class="cards">
+<div class="card">
+<div class="muted">موجودی تأمین‌کننده SMMGen</div>
+<div class="big" id="balance">در حال دریافت…</div>
+</div>
+<div class="card">
+<div class="muted">تعداد سفارش‌های ثبت‌شده</div>
+<div class="big">{{total}}</div>
+</div>
+<div class="card">
+<div class="muted">وضعیت اتصال</div>
+<div class="big" id="connection">در حال بررسی</div>
+</div>
+</div>
+<div class="grid">
+<section class="card">
+<h2>ثبت سفارش جدید</h2>
+<form method="post" action="/order">
+<label>شناسه خدمت SMMGen</label>
+<input name="service" type="number" required placeholder="مثلاً 19556">
+<label>لینک مقصد</label>
+<input name="link" type="url" required placeholder="https://...">
+<label>تعداد</label>
+<input name="quantity" type="number" min="1" required value="1000">
+<button class="btn" style="width:100%;margin-top:14px">ارسال سفارش به SMMGen</button>
+</form>
+<p class="note">قبل از ارسال، شناسه خدمت و حداقل/حداکثر تعداد را از فهرست خدمات بررسی کنید.</p>
+</section>
+<section class="card">
+<h2>خدمات تأمین‌کننده</h2>
+<button class="btn" onclick="loadServices()">بارگذاری فهرست خدمات</button>
+<div id="services" class="note">برای دریافت خدمات، دکمه را بزنید.</div>
+</section>
+</div>
+<section class="card" style="margin-top:14px">
+<h2>آخرین سفارش‌ها</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>شناسه داخلی</th>
+<th>شناسه تأمین‌کننده</th>
+<th>خدمت</th>
+<th>تعداد</th>
+<th>وضعیت</th>
+<th>مدیریت</th>
+</tr>
+</thead>
+<tbody>
+{% for o in orders %}
+<tr>
+<td>{{o.id}}</td>
+<td>{{o.provider_order_id}}</td>
+<td>{{o.service_name}}</td>
+<td>{{o.quantity}}</td>
+<td>{{o.status}}</td>
+<td>
+<div class="actions">
+<form method="post" action="/order/{{o.id}}/refresh"><button>بررسی</button></form>
+<form method="post" action="/order/{{o.id}}/refill"><button>ریفیل</button></form>
+<form method="post" action="/order/{{o.id}}/cancel" onsubmit="return confirm('درخواست لغو سفارش ارسال شود؟')"><button>لغو</button></form>
+</div>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="6">هنوز سفارشی ثبت نشده است.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+<p class="note">امنیت: کلید API فقط در متغیر محیطی سرور نگهداری می‌شود. این نسخه پنل مدیریت اولیه است؛ پیش از فروش عمومی باید ثبت‌نام مشتری، کیف پول داخلی، پرداخت، سطح دسترسی و کنترل مالی اضافه و آزمایش شوند.</p>
+</div>
+<script>
+async function getJson(url){const r=await fetch(url);return await r.json()}
+(async()=>{
+try{
+const d=await getJson('/api/balance');
+if(d.error)throw Error(d.error);
+document.getElementById('balance').textContent=Number(d.balance).toFixed(4)+' '+(d.currency||'USD');
+document.getElementById('connection').textContent='متصل';
+}catch(e){
+document.getElementById('balance').textContent='نامشخص';
+document.getElementById('connection').textContent='بررسی تنظیمات';
+}
+})();
+async function loadServices(){
+const el=document.getElementById('services');
+el.textContent='در حال دریافت…';
+try{
+const d=await getJson('/api/services');
+if(!Array.isArray(d))throw Error(d.error||'پاسخ نامعتبر');
+el.innerHTML='<div style="max-height:260px;overflow:auto;margin-top:10px">'+d.slice(0,150).map(x=>`<div style="border-bottom:1px solid #40334b;padding:8px 0"><b>${x.service}</b> — ${String(x.name||'')}<br><small>دسته: ${String(x.category||'')} | نرخ: ${String(x.rate||'')} | حداقل: ${String(x.min||'')} | حداکثر: ${String(x.max||'')}</small></div>`).join('')+'</div><small>نمایش '+Math.min(d.length,150)+' از '+d.length+' خدمت</small>';
+}catch(e){
+el.textContent='خطا در دریافت خدمات: '+e.message;
+}
+}
+</script>
+</body>
+</html>
