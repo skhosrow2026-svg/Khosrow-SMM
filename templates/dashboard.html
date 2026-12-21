@@ -77,6 +77,10 @@ th{color:#c9a8e8}
 بارگذاری فهرست خدمات
 </button>
 
+    <button class="btn" style="margin-top:10px"
+onclick="loadDatabaseServices()">
+نمایش خدمات ذخیره‌شده در دیتابیس
+    </button>
 <button class="btn" style="margin-top:10px"
 onclick="importServices()">
 ذخیره تمام خدمات در دیتابیس
@@ -173,7 +177,36 @@ el.textContent='خطا در دریافت خدمات: '+e.message;
     } catch(error) {
         el.textContent = 'خطا: ' + error.message;
     }
+    }async function loadDatabaseServices(){
+    const el = document.getElementById('services');
+    el.textContent = 'در حال دریافت خدمات از دیتابیس...';
+
+    try {
+        const response = await fetch('/api/database-services');
+        const data = await response.json();
+
+        if(!response.ok || !data.success){
+            throw new Error(data.error || 'خطا در دریافت خدمات');
+        }
+
+        el.innerHTML =
+            '<p>تعداد خدمات ذخیره‌شده: ' + data.total + '</p>' +
+            '<div style="max-height:300px;overflow:auto">' +
+            data.services.slice(0,150).map(x =>
+                '<div style="border-bottom:1px solid #40334b;padding:8px 0">' +
+                '<b>' + x.provider_service_id + '</b> — ' + x.name +
+                '<br><small>دسته: ' + (x.category || '') +
+                ' | نرخ: ' + x.price_per_1000 +
+                ' | حداقل: ' + x.min_quantity +
+                ' | حداکثر: ' + x.max_quantity +
+                '</small></div>'
+            ).join('') +
+            '</div><small>نمایش حداکثر ۱۵۰ خدمت از ' + data.total + ' خدمت</small>';
+
+    } catch(error) {
+        el.textContent = 'خطا: ' + error.message;
     }
+        }
 </script>
 </body>
 </html>
