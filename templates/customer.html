@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب مشتری | Khosrow SMM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#100d18;color:#f7f2ff;font-family:Tahoma,Arial;padding:18px}
+.box{width:min(100%,410px);background:#1d1727;border:1px solid #493858;border-radius:18px;padding:24px}
+.brand{text-align:center;font-size:23px;font-weight:900;margin-bottom:20px}
+.brand span{color:#c16bff}
+h2{font-size:18px;margin:0 0 16px}
+label{display:block;font-size:12px;margin:13px 0 6px}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #493858;background:#100d18;color:white}
+button,.btn{display:block;width:100%;text-align:center;padding:13px;border:0;border-radius:10px;margin-top:16px;background:linear-gradient(100deg,#a33de9,#682bd2);color:white;font-weight:bold;text-decoration:none;cursor:pointer}
+.links{text-align:center;font-size:12px;line-height:2.2;margin-top:14px;color:#c8b9d3}
+.links a{color:#d9a7ff}
+.msg{background:#38213f;border:1px solid #76469a;padding:10px;border-radius:9px;font-size:12px;line-height:1.8;margin:10px 0}
+.muted{color:#b9adbf;font-size:12px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="brand">Khosrow <span>SMM</span></div>
+
+{% with messages=get_flashed_messages() %}
+{% for m in messages %}<div class="msg">{{m}}</div>{% endfor %}
+{% endwith %}
+
+{% if page == "home" %}
+<h2>حساب مشتری</h2>
+<p class="muted">خوش آمدید، {{ profile.full_name or email }}.</p>
+<p class="muted">ایمیل حساب: {{ email }}</p>
+<p class="muted">حساب شما ایجاد شده است. امکانات سفارش و کیف پول هنوز فعال نشده‌اند.</p>
+<form method="post" action="{{ url_for('customer_logout') }}">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<button type="submit">خروج از حساب</button>
+</form>
+
+{% elif page == "register" %}
+<h2>ثبت‌نام مشتری</h2>
+<form method="post">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<label>نام کامل</label>
+<input name="full_name" maxlength="100" autocomplete="name" required>
+<label>ایمیل</label>
+<input name="email" type="email" maxlength="254" autocomplete="email" required>
+<label>رمز عبور (حداقل ۸ حرف)</label>
+<input name="password" type="password" minlength="8" autocomplete="new-password" required>
+<button type="submit">ایجاد حساب</button>
+</form>
+<div class="links">قبلاً حساب ساخته‌اید؟ <a href="{{ url_for('customer_login') }}">ورود</a></div>
+
+{% else %}
+<h2>ورود مشتری</h2>
+<form method="post">
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+<label>ایمیل</label>
+<input name="email" type="email" autocomplete="email" required>
+<label>رمز عبور</label>
+<input name="password" type="password" autocomplete="current-password" required>
+<button type="submit">ورود به حساب</button>
+</form>
+<div class="links">حساب ندارید؟ <a href="{{ url_for('customer_register') }}">ثبت‌نام کنید</a></div>
+{% endif %}
+<div class="links"><a href="{{ url_for('login') }}">ورود مدیر</a></div>
+</div>
+</body>
+</html>
