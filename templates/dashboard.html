@@ -72,10 +72,21 @@ th{color:#c9a8e8}
 </section>
 <section class="card">
 <h2>خدمات تأمین‌کننده</h2>
-<button class="btn" onclick="loadServices()">بارگذاری فهرست خدمات</button>
-<div id="services" class="note">برای دریافت خدمات، دکمه را بزنید.</div>
-</section>
+
+<button class="btn" onclick="loadServices()">
+بارگذاری فهرست خدمات
+</button>
+
+<button class="btn" style="margin-top:10px"
+onclick="importServices()">
+ذخیره تمام خدمات در دیتابیس
+</button>
+
+<div id="importResult" class="note"></div>
+<div id="services" class="note">
+برای دریافت خدمات، دکمه را بزنید.
 </div>
+</section>
 <section class="card" style="margin-top:14px">
 <h2>آخرین سفارش‌ها</h2>
 <div class="tablewrap">
@@ -138,7 +149,31 @@ el.innerHTML='<div style="max-height:260px;overflow:auto;margin-top:10px">'+d.sl
 }catch(e){
 el.textContent='خطا در دریافت خدمات: '+e.message;
 }
-}
+}async function importServices(){
+    const el = document.getElementById('importResult');
+
+    if(!confirm('تمام خدمات در دیتابیس ذخیره شوند؟')){
+        return;
+    }
+
+    el.textContent = 'در حال ذخیره خدمات...';
+
+    try {
+        const response = await fetch('/api/import-services', {
+            method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if(!response.ok || !data.success){
+            throw new Error(data.error || 'ذخیره ناموفق بود.');
+        }
+
+        el.textContent = 'موفق! تعداد ' + data.total + ' خدمت ذخیره شد.';
+    } catch(error) {
+        el.textContent = 'خطا: ' + error.message;
+    }
+    }
 </script>
 </body>
 </html>
