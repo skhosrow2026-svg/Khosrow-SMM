@@ -90,7 +90,20 @@ def logout():
 @admin_required
 def services():
     try:
-        return jsonify(provider("services"))
+        result = provider("services")
+
+        if isinstance(result, list):
+            sample = result[:3]
+            return jsonify({
+                "total": len(result),
+                "sample": sample
+            })
+
+        return jsonify({
+            "type": str(type(result)),
+            "sample": result
+        })
+
     except Exception as e:
         return jsonify({"error": str(e)}), 502
 
