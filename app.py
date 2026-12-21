@@ -116,6 +116,49 @@ def balance():
     except Exception as e:
         return jsonify({"error": str(e)}), 502
 
+@app.route("/api/import-services", methods=["POST"])
+@admin_required
+def import_services():
+    try:
+        result = provider("services")
+
+        if not isinstance(result, list):
+            raise RuntimeError("ساختار فهرست خدمات معتبر نیست.")
+
+        rows = []
+
+        for item in result:
+            rows.append({
+                "name": str(item.get("name", "خدمت بدون نام")),
+                "category": str(item.get("category", "عمومی")),
+                "provider_service_id": str(item["service"]),
+                "price_per_1000": float(item["rate"]),
+                "min_quantity": int(item["min"]),
+                "max_quantity": int(item["max"]),
+                "is_active": True
+            })
+
+        batch_size = 200
+
+        for i in range(0, len(rows), batch_size):
+            batch = rows[i:i + batch_size]
+
+            supabase.table("services").upsert(
+                batch,
+                on_conflict="provider_service_id"
+            ).execute()
+
+        return jsonify({
+            "success": True,
+            "total": len(rows),
+            "message": "خدمات با موفقیت ذخیره شدند."
+        })
+
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
 @app.route("/order", methods=["POST"])
 @admin_required
