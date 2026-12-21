@@ -100,6 +100,42 @@ def services():
     except Exception as e:
         return jsonify({"error": str(e)}), 502
 
+@app.route("/api/database-services")
+@admin_required
+def database_services():
+    try:
+        all_services = []
+        start = 0
+        batch_size = 1000
+
+        while True:
+            result = (
+                supabase.table("services")
+                .select("*")
+                .order("id")
+                .range(start, start + batch_size - 1)
+                .execute()
+            )
+
+            batch = result.data or []
+            all_services.extend(batch)
+
+            if len(batch) < batch_size:
+                break
+
+            start += batch_size
+
+        return jsonify({
+            "success": True,
+            "total": len(all_services),
+            "services": all_services
+        })
+
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 @app.route("/api/balance")
 @admin_required
 def balance():
