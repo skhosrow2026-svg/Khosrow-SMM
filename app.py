@@ -26,7 +26,7 @@ def provider(action, **params):
     if not key:
         raise RuntimeError("کلید API در بخش Secrets تنظیم نشده است.")
     data = {"key": key, "action": action, **params}
-    r = requests.post(API_URL, data=data, timeout=35)
+    r = requests.post(API_URL, json=data, timeout=35)
     r.raise_for_status()
     result = r.json()
     if isinstance(result, dict) and result.get("error"):
