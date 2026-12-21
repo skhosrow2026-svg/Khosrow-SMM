@@ -12,7 +12,7 @@ body{margin:0;background:#100d18;color:#f7f2ff;font-family:Tahoma,Arial}
 .top{display:flex;justify-content:space-between;align-items:center;padding:12px 0 20px}
 .brand{font-weight:900;font-size:22px}
 .brand span{color:#c16bff}
-.btn,a.btn{background:linear-gradient(100deg,#a33de9,#682bd2);color:white;border:0;border-radius:10px;padding:11px 15px;text-decoration:none;font-size:12px;cursor:pointer}
+.btn{background:linear-gradient(100deg,#a33de9,#682bd2);color:white;border:0;border-radius:10px;padding:11px 15px;text-decoration:none;font-size:12px;cursor:pointer}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .card{background:#1d1727;border:1px solid #392c49;border-radius:16px;padding:17px}
 .muted{color:#a99eb6;font-size:11px}
@@ -21,27 +21,35 @@ body{margin:0;background:#100d18;color:#f7f2ff;font-family:Tahoma,Arial}
 h2{font-size:16px;margin:0 0 14px}
 label{display:block;font-size:12px;margin:12px 0 6px}
 input,select{width:100%;background:#120f19;color:white;border:1px solid #493858;border-radius:9px;padding:12px}
+.note{font-size:11px;color:#b9adbf;line-height:1.9;margin-top:12px}
+.service-list{max-height:360px;overflow:auto;margin-top:12px}
+.service-item{width:100%;text-align:right;background:#17121f;color:white;border:1px solid #40334b;border-radius:9px;padding:10px;margin-bottom:7px;cursor:pointer}
+.service-item:hover{border-color:#bd70f2;background:#261832}
+.service-item small{color:#b9adbf;line-height:2}
+.selected{border-color:#bd70f2;background:#30203d}
+.flash{background:#33213f;border:1px solid #76469a;padding:10px;border-radius:10px;margin:10px 0;font-size:12px}
 table{width:100%;border-collapse:collapse;font-size:11px}
-td,th{padding:10px 7px;border-bottom:1px solid #382d43;text-align:right;vertical-align:top}
+td,th{padding:10px 7px;border-bottom:1px solid #382d43;text-align:right}
 th{color:#c9a8e8}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
 .actions button{font-size:10px;padding:7px;border:0;border-radius:7px;color:white;background:#553078}
-.flash{background:#33213f;border:1px solid #76469a;padding:10px;border-radius:10px;margin:10px 0;font-size:12px}
-.note{font-size:10px;color:#b9adbf;line-height:1.9;margin-top:12px}
-@media(max-width:700px){.cards,.grid{grid-template-columns:1fr}.tablewrap{overflow:auto}table{min-width:570px}.top{gap:10px}.brand{font-size:18px}}
+@media(max-width:700px){.cards,.grid{grid-template-columns:1fr}.tablewrap{overflow:auto}table{min-width:570px}.brand{font-size:18px}}
 </style>
 </head>
 <body>
 <div class="wrap">
+
 <header class="top">
 <div class="brand">Khosrow <span>SMM</span></div>
 <a class="btn" href="/logout">خروج</a>
 </header>
+
 {% with messages=get_flashed_messages() %}
 {% for m in messages %}
 <div class="flash">{{m}}</div>
 {% endfor %}
 {% endwith %}
+
 <div class="cards">
 <div class="card">
 <div class="muted">موجودی تأمین‌کننده SMMGen</div>
@@ -56,41 +64,71 @@ th{color:#c9a8e8}
 <div class="big" id="connection">در حال بررسی</div>
 </div>
 </div>
+
 <div class="grid">
+
 <section class="card">
 <h2>ثبت سفارش جدید</h2>
-<form method="post" action="/order">
-<label>شناسه خدمت SMMGen</label>
-<input name="service" type="number" required placeholder="مثلاً 19556">
+
+<form method="post" action="/order" id="orderForm">
+
+<label>خدمت انتخاب‌شده</label>
+<input name="service" id="serviceId" type="number" required placeholder="از فهرست خدمات انتخاب کنید">
+
 <label>لینک مقصد</label>
 <input name="link" type="url" required placeholder="https://...">
-<label>تعداد</label>
-<input name="quantity" type="number" min="1" required value="1000">
-<button class="btn" style="width:100%;margin-top:14px">ارسال سفارش به SMMGen</button>
-</form>
-<p class="note">قبل از ارسال، شناسه خدمت و حداقل/حداکثر تعداد را از فهرست خدمات بررسی کنید.</p>
-</section>
-<section class="card">
-<h2>خدمات تأمین‌کننده</h2>
 
-<button class="btn" onclick="loadServices()">
-بارگذاری فهرست خدمات
+<label>تعداد</label>
+<input name="quantity" id="quantity" type="number" min="1" required value="1000">
+
+<div class="note" id="serviceInfo">
+ابتدا یک خدمت از فهرست انتخاب کنید.
+</div>
+
+<div class="note" id="estimate">
+هزینه تخمینی: نامشخص
+</div>
+
+<button class="btn" style="width:100%;margin-top:14px">
+ارسال سفارش به SMMGen
+</button>
+</form>
+
+<p class="note">
+توجه: زدن دکمه ارسال، سفارش واقعی ثبت می‌کند.
+</p>
+</section>
+
+<section class="card">
+<h2>مدیریت خدمات</h2>
+
+<button class="btn" onclick="loadDatabaseServices()">
+بارگذاری خدمات دیتابیس
 </button>
 
-    <button class="btn" style="margin-top:10px"
-onclick="loadDatabaseServices()">
-نمایش خدمات ذخیره‌شده در دیتابیس
-    </button>
-<button class="btn" style="margin-top:10px"
-onclick="importServices()">
-ذخیره تمام خدمات در دیتابیس
+<button class="btn" style="margin-top:8px" onclick="importServices()">
+به‌روزرسانی خدمات دیتابیس
 </button>
 
 <div id="importResult" class="note"></div>
-<div id="services" class="note">
-برای دریافت خدمات، دکمه را بزنید.
+
+<label>جست‌وجوی خدمت</label>
+<input id="searchService" placeholder="نام یا شناسه خدمت..." oninput="renderServices()">
+
+<label>دسته‌بندی</label>
+<select id="categoryFilter" onchange="renderServices()">
+<option value="">همه دسته‌بندی‌ها</option>
+</select>
+
+<div class="note" id="serviceCount">
+هنوز خدمات بارگذاری نشده‌اند.
 </div>
+
+<div class="service-list" id="services"></div>
 </section>
+
+</div>
+
 <section class="card" style="margin-top:14px">
 <h2>آخرین سفارش‌ها</h2>
 <div class="tablewrap">
@@ -128,85 +166,205 @@ onclick="importServices()">
 </table>
 </div>
 </section>
-<p class="note">امنیت: کلید API فقط در متغیر محیطی سرور نگهداری می‌شود. این نسخه پنل مدیریت اولیه است؛ پیش از فروش عمومی باید ثبت‌نام مشتری، کیف پول داخلی، پرداخت، سطح دسترسی و کنترل مالی اضافه و آزمایش شوند.</p>
-</div>
-<script>
-async function getJson(url){const r=await fetch(url);return await r.json()}
-(async()=>{
-try{
-const d=await getJson('/api/balance');
-if(d.error)throw Error(d.error);
-document.getElementById('balance').textContent=Number(d.balance).toFixed(4)+' '+(d.currency||'USD');
-document.getElementById('connection').textContent='متصل';
-}catch(e){
-document.getElementById('balance').textContent='نامشخص';
-document.getElementById('connection').textContent='بررسی تنظیمات';
-}
-})();
-async function loadServices(){
-const el=document.getElementById('services');
-el.textContent='در حال دریافت…';
-try{
-const d=await getJson('/api/services');
-if(!Array.isArray(d))throw Error(d.error||'پاسخ نامعتبر');
-el.innerHTML='<div style="max-height:260px;overflow:auto;margin-top:10px">'+d.slice(0,150).map(x=>`<div style="border-bottom:1px solid #40334b;padding:8px 0"><b>${x.service}</b> — ${String(x.name||'')}<br><small>دسته: ${String(x.category||'')} | نرخ: ${String(x.rate||'')} | حداقل: ${String(x.min||'')} | حداکثر: ${String(x.max||'')}</small></div>`).join('')+'</div><small>نمایش '+Math.min(d.length,150)+' از '+d.length+' خدمت</small>';
-}catch(e){
-el.textContent='خطا در دریافت خدمات: '+e.message;
-}
-}async function importServices(){
-    const el = document.getElementById('importResult');
 
-    if(!confirm('تمام خدمات در دیتابیس ذخیره شوند؟')){
+<p class="note">
+این نسخه پنل مدیریت است. پنل مشتریان، کیف پول، پرداخت و امنیت تکمیلی هنوز باید ساخته و آزمایش شوند.
+</p>
+</div>
+
+<script>
+let allServices = [];
+let selectedService = null;
+
+async function getJson(url){
+    const response = await fetch(url);
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || 'خطا در دریافت اطلاعات');
+    return data;
+}
+
+(async()=>{
+    try{
+        const d = await getJson('/api/balance');
+        if(d.error) throw Error(d.error);
+        document.getElementById('balance').textContent =
+            Number(d.balance).toFixed(4)+' '+(d.currency||'USD');
+        document.getElementById('connection').textContent='متصل';
+    }catch(e){
+        document.getElementById('balance').textContent='نامشخص';
+        document.getElementById('connection').textContent='بررسی تنظیمات';
+    }
+})();
+
+async function loadDatabaseServices(){
+    const el = document.getElementById('serviceCount');
+    el.textContent='در حال دریافت خدمات از دیتابیس...';
+
+    try{
+        const data = await getJson('/api/database-services');
+
+        if(!data.success || !Array.isArray(data.services)){
+            throw Error('فهرست خدمات معتبر نیست.');
+        }
+
+        allServices = data.services;
+        const categories = [...new Set(
+            allServices.map(x=>x.category).filter(Boolean)
+        )].sort();
+
+        const filter = document.getElementById('categoryFilter');
+        filter.innerHTML='<option value="">همه دسته‌بندی‌ها</option>';
+
+        categories.forEach(category=>{
+            const option=document.createElement('option');
+            option.value=category;
+            option.textContent=category;
+            filter.appendChild(option);
+        });
+
+        el.textContent='تعداد خدمات بارگذاری‌شده: '+allServices.length;
+        renderServices();
+
+    }catch(e){
+        el.textContent='خطا: '+e.message;
+    }
+}
+
+function renderServices(){
+    const search = document.getElementById('searchService').value.trim().toLowerCase();
+    const category = document.getElementById('categoryFilter').value;
+    const box = document.getElementById('services');
+
+    const filtered = allServices.filter(x=>{
+        const name = String(x.name||'').toLowerCase();
+        const id = String(x.provider_service_id||'').toLowerCase();
+        return (!search || name.includes(search) || id.includes(search))
+            && (!category || x.category===category);
+    });
+
+    document.getElementById('serviceCount').textContent =
+        'نتایج پیدا‌شده: '+filtered.length+' از '+allServices.length;
+
+    box.innerHTML='';
+
+    filtered.slice(0,150).forEach(x=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='service-item';
+
+        if(selectedService &&
+           String(selectedService.provider_service_id)===String(x.provider_service_id)){
+            button.classList.add('selected');
+        }
+
+        const name=document.createElement('strong');
+        name.textContent=x.name || 'خدمت بدون نام';
+
+        const details=document.createElement('div');
+        details.appendChild(document.createElement('br'));
+
+        const small=document.createElement('small');
+        small.textContent =
+            'شناسه: '+x.provider_service_id+
+            ' | دسته: '+(x.category||'عمومی')+
+            ' | نرخ هر ۱۰۰۰: '+x.price_per_1000+
+            ' | حداقل: '+x.min_quantity+
+            ' | حداکثر: '+x.max_quantity;
+
+        details.appendChild(small);
+        button.appendChild(name);
+        button.appendChild(details);
+
+        button.onclick=()=>selectService(x);
+        box.appendChild(button);
+    });
+
+    if(filtered.length===0){
+        box.textContent='خدمتی با این مشخصات پیدا نشد.';
+    }
+}
+
+function selectService(service){
+    selectedService=service;
+
+    document.getElementById('serviceId').value=service.provider_service_id;
+
+    const quantity=document.getElementById('quantity');
+    quantity.min=service.min_quantity;
+    quantity.max=service.max_quantity;
+
+    let q=Number(quantity.value);
+    if(q<service.min_quantity || q>service.max_quantity){
+        quantity.value=service.min_quantity;
+    }
+
+    document.getElementById('serviceInfo').textContent =
+        'خدمت: '+service.name+
+        ' | حداقل: '+service.min_quantity+
+        ' | حداکثر: '+service.max_quantity;
+
+    calculateEstimate();
+    renderServices();
+}
+
+function calculateEstimate(){
+    const estimate=document.getElementById('estimate');
+    const quantity=Number(document.getElementById('quantity').value);
+
+    if(!selectedService || !quantity){
+        estimate.textContent='هزینه تخمینی: نامشخص';
         return;
     }
 
-    el.textContent = 'در حال ذخیره خدمات...';
+    const rate=Number(selectedService.price_per_1000);
+    const cost=rate*quantity/1000;
 
-    try {
-        const response = await fetch('/api/import-services', {
-            method: 'POST'
-        });
+    estimate.textContent='هزینه تخمینی تأمین‌کننده: '+cost.toFixed(4)+' USD';
+}
 
-        const data = await response.json();
+document.getElementById('quantity').addEventListener('input',calculateEstimate);
+
+document.getElementById('orderForm').addEventListener('submit',function(e){
+    if(!selectedService){
+        e.preventDefault();
+        alert('ابتدا یک خدمت از فهرست انتخاب کنید.');
+        return;
+    }
+
+    const q=Number(document.getElementById('quantity').value);
+
+    if(q<selectedService.min_quantity || q>selectedService.max_quantity){
+        e.preventDefault();
+        alert('تعداد باید بین حداقل و حداکثر خدمت باشد.');
+        return;
+    }
+
+    if(!confirm('این سفارش واقعی به تأمین‌کننده ارسال می‌شود. ادامه می‌دهید؟')){
+        e.preventDefault();
+    }
+});
+
+async function importServices(){
+    if(!confirm('خدمات تأمین‌کننده به‌روزرسانی شوند؟')) return;
+
+    const el=document.getElementById('importResult');
+    el.textContent='در حال به‌روزرسانی خدمات...';
+
+    try{
+        const response=await fetch('/api/import-services',{method:'POST'});
+        const data=await response.json();
 
         if(!response.ok || !data.success){
-            throw new Error(data.error || 'ذخیره ناموفق بود.');
+            throw Error(data.error || 'به‌روزرسانی ناموفق بود.');
         }
 
-        el.textContent = 'موفق! تعداد ' + data.total + ' خدمت ذخیره شد.';
-    } catch(error) {
-        el.textContent = 'خطا: ' + error.message;
+        el.textContent='موفق! تعداد '+data.total+' خدمت ذخیره شد.';
+        await loadDatabaseServices();
+
+    }catch(e){
+        el.textContent='خطا: '+e.message;
     }
-    }async function loadDatabaseServices(){
-    const el = document.getElementById('services');
-    el.textContent = 'در حال دریافت خدمات از دیتابیس...';
-
-    try {
-        const response = await fetch('/api/database-services');
-        const data = await response.json();
-
-        if(!response.ok || !data.success){
-            throw new Error(data.error || 'خطا در دریافت خدمات');
-        }
-
-        el.innerHTML =
-            '<p>تعداد خدمات ذخیره‌شده: ' + data.total + '</p>' +
-            '<div style="max-height:300px;overflow:auto">' +
-            data.services.slice(0,150).map(x =>
-                '<div style="border-bottom:1px solid #40334b;padding:8px 0">' +
-                '<b>' + x.provider_service_id + '</b> — ' + x.name +
-                '<br><small>دسته: ' + (x.category || '') +
-                ' | نرخ: ' + x.price_per_1000 +
-                ' | حداقل: ' + x.min_quantity +
-                ' | حداکثر: ' + x.max_quantity +
-                '</small></div>'
-            ).join('') +
-            '</div><small>نمایش حداکثر ۱۵۰ خدمت از ' + data.total + ' خدمت</small>';
-
-    } catch(error) {
-        el.textContent = 'خطا: ' + error.message;
-    }
-        }
+}
 </script>
 </body>
 </html>
